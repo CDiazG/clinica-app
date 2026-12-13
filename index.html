@@ -193,6 +193,12 @@ input.flash,select.flash{animation:flash 1.2s ease-out}
 .prevwrap iframe{width:100%;height:78vh;border:0;background:var(--card);box-shadow:0 2px 10px rgba(0,0,0,.12);border-radius:2px}
 .today li{margin:3px 0}
 
+/* 3.2.1 */
+button.cico{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.cico svg{flex:none}
+button.cico.link{gap:5px}
+details.menu .pop button.cico{justify-content:flex-start}
+.tile.cico,.minis button{justify-content:flex-start}
 /* 3.2.0 */
 @media(max-width:1250px){.user .unom{display:none}.brand .vapp{display:none}}
 a.brand{color:inherit;text-decoration:none}
@@ -264,7 +270,7 @@ button svg,.tag svg,.alerg svg,.banner svg,.nube svg{flex:none}
 <div class="toast" id="toast" role="status"></div>
 <script>
 "use strict";
-const APP_VERSION='3.2.0';
+const APP_VERSION='3.2.1';
 /* ================= utilidades ================= */
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -342,8 +348,57 @@ const ICO={
   receipt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
   invoice:'<path d="M6 3h12v18H6z"/><path d="M9 7h6M9 11h6M9 15h3"/>',
   clip:'<path d="M20 11.5 12 19.5a5 5 0 0 1-7-7l8-8a3.5 3.5 0 0 1 5 5l-8 8a2 2 0 0 1-3-3l7-7"/>',
-  notes:'<path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/>'
+  notes:'<path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+  pencil:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
+  ban:'<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>',
+  upload:'<path d="M12 16V4m-5 5 5-5 5 5M4 20h16"/>',
+  login:'<path d="M10 17l5-5-5-5M15 12H3M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5"/>',
+  logout:'<path d="M14 17l5-5-5-5M19 12H8M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5"/>',
+  lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  unlock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/>',
+  arrowR:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  arrowL:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  zap:'<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>',
+  refresh:'<path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4"/>',
+  copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/>',
+  eye2:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  star:'<path d="M12 4l2.5 5.2 5.5.8-4 3.9 1 5.6-5-2.7-5 2.7 1-5.6-4-3.9 5.5-.8z"/>',
+  image:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/>',
+  chevL:'<path d="M15 6l-6 6 6 6"/>',
+  chevR:'<path d="M9 6l6 6-6 6"/>',
+  chevsL:'<path d="M12 6l-6 6 6 6M18 6l-6 6 6 6"/>',
+  chevsR:'<path d="M6 6l6 6-6 6M12 6l6 6-6 6"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/>',
+  building:'<path d="M4 21V5l8-2v18M12 9h8v12M8 8h.01M8 12h.01M8 16h.01M16 13h.01M16 17h.01M3 21h18"/>',
+  undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+  list:'<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
+  heading:'<path d="M6 5v14M18 5v14M6 12h12"/>',
+  key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>'
 };
+/* iconos automáticos en botones: por acción o por texto */
+const ICO_ACT={editarPaciente:'pencil',editarHist:'pencil',editarCita:'pencil',editarInf:'pencil',renTrat:'pencil',guardarHist:'check',cancelHist:'x',cancelInf:'x',
+  printDoc:'printer',printSel:'printer',reciboDeFactura:'receipt',subirArchivo:'upload',abrirArchivo:'eye2',bajarArchivo:'down',
+  borrarHist:'trash',borrarDoc:'trash',borrarFR:'trash',borrarArchivo:'trash',borrarCita:'trash',delTrat:'trash',eliminarPaciente:'trash',iaBorrarClave:'trash',serieDel:'trash',servDel:'trash',cabDel:'trash',delRow:'trash',
+  anularFR:'ban',addRx:'plus',copiarGafas:'copy',repetirReceta:'copy',copiarReglas:'copy',exportar:'save',importar:'upload',cabNew:'plus',cabDef:'star',cabPrev:'eye2',cabLogo:'image',cabLogoDel:'trash',
+  serieAdd:'plus',servAdd:'plus',seriesSave:'check',servSave:'check',iaProbar:'zap',nubeSync:'refresh',nubeDesconectar:'logout',bloquear:'lock',salir:'logout',
+  verTrat:'users',verTodosTq:'list',verTodosIq:'list',volverLista:'arrowL',fbReintentar:'check',fbCambiarProyecto:'building',fbOlvido:'key',crearFichaCita:'user',
+  infUltima:'notes',infAnt:'alert',agHoy:'cal',nuevaCita:'plus',deshacerIA:'undo'};
+const ICO_TXT=[[/^(Cancelar|Cerrar)/,'x'],[/^\+/,'plus'],[/imprimir/i,'printer'],[/^(Eliminar|Borrar|Quitar)/,'trash'],[/^Anular/,'ban'],[/^(Entrar|Crear y entrar)$/,'login'],[/^Desbloquear/,'unlock'],[/^Continuar/,'arrowR'],
+  [/^Insertar historial/,'plus'],[/^(Guardar|Solo guardar|Aceptar|Restaurar$|Ya las he)/,'check'],[/^Crear/,'plus'],[/^Añadir/,'plus'],[/^Descargar CSV/,'down'],[/copia/i,'save'],[/^Descargar/,'down'],[/^Restaurar/,'upload'],
+  [/^Desconectar/,'logout'],[/^Actualizar ahora/,'refresh'],[/^Ir a configuración/,'cog'],[/^Abrir agenda/,'cal'],[/^Listado de pacientes/,'arrowL'],[/^(Hoy|Abrir|Repetir|Vista previa|Ver )/,'arrowR'],[/^(Renombrar|Modificar|Editar)/,'pencil'],
+  [/^Cabeceras$/,'doc'],[/^Series factura$/,'invoice'],[/^Compañías$/,'building'],[/^Servicios$/,'tag'],[/^Textos rápidos$/,'notes'],[/^Usuario$/,'user'],[/^Nube$/,'cloud'],[/^Inteligencia artificial$/,'spark'],[/^General$/,'cog'],[/^Copia de seguridad$/,'save']];
+const ICO_SIMB={'‹':'chevL','›':'chevR','‹‹':'chevsL','››':'chevsR','‹ Anterior':'chevL','Siguiente ›':'chevR'};
+function decorar(root){if(!root||!root.querySelectorAll)return;const L=root.tagName==='BUTTON'?[root]:root.querySelectorAll('button');
+  for(const b of L){if(b.dataset.dec||b.dataset.cmd||b.querySelector('svg')||b.classList.contains('x')||b.closest('.qbtns,.week,.tr-item,.dicbar'))continue;b.dataset.dec='1';
+    const t=b.textContent.trim();if(!t)continue;
+    if(ICO_SIMB[t]){const n=ICO_SIMB[t];const txt=t.replace(/[‹›]/g,'').trim();b.innerHTML=ico(n,16)+(txt?`<span>${esc(txt)}</span>`:'');if(!b.getAttribute('aria-label')&&!txt)b.setAttribute('aria-label',b.title||'');b.classList.add('cico');continue}
+    let n=ICO_ACT[b.dataset.act];if(!n){const r=ICO_TXT.find(([re])=>re.test(t));n=r&&r[1]}if(!n)continue;
+    if(t.startsWith('+'))for(const nd of b.childNodes)if(nd.nodeType===3&&nd.textContent.trim().startsWith('+')){nd.textContent=nd.textContent.replace(/^\s*\+\s*/,'');break}
+    b.insertAdjacentHTML('afterbegin',ico(n,15));b.classList.add('cico')}}
+new MutationObserver(ms=>{for(const m of ms)for(const nd of m.addedNodes)if(nd.nodeType===1)decorar(nd)}).observe(document.documentElement,{childList:true,subtree:true});
 const icoS=(n,s=15)=>`<span class="ic16">${ico(n,s)}</span>`;
 const ico=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[n]}</svg>`;
 
@@ -733,7 +788,7 @@ function pintarPacientes(){const tb=$('#ptb');if(!tb)return;
   $('#ppag').innerHTML=`<span class="mut sm">${L.length} de ${D.pacientes.length} pacientes</span><span class="grow"></span>${pages>1?`<button class="sm" data-act="pag" data-d="-1" ${S.page?'':'disabled'}>‹ Anterior</button><span class="sm">Página ${S.page+1} de ${pages}</span><button class="sm" data-act="pag" data-d="1" ${S.page<pages-1?'':'disabled'}>Siguiente ›</button>`:''}`}
 const optList=(arr,sel,vacio)=>(vacio!=null?`<option value="">${vacio}</option>`:'')+arr.map(x=>`<option ${x===sel?'selected':''}>${esc(x)}</option>`).join('')+(sel&&!arr.includes(sel)?`<option selected>${esc(sel)}</option>`:'');
 function vNuevoPaciente(){
-  return `<div class="bar"><button class="link" data-act="nav" data-view="pacientes">← Listado de pacientes</button></div>
+  return `<div class="bar"><button class="link" data-act="nav" data-view="pacientes">Listado de pacientes</button></div>
   <div class="card" style="max-width:820px"><h2 style="margin-bottom:14px">Nuevo paciente</h2><form data-form="crearPaciente" class="grid">
   <label class="full">Nombre y apellidos del paciente *<input name="nombre" required autofocus></label>
   <label>Móvil 1<input name="movil1" type="tel"></label><label>Móvil 2<input name="movil2" type="tel"></label><label>Fijo<input name="fijo" type="tel"></label><label>Compañía<select name="compania">${optList(D.config.companias,'PRIVADO')}</select></label>
@@ -758,7 +813,7 @@ const TABS=[['historial','Historial','notes'],['recetas','Recetas','rx'],['gafas
 function vPaciente(){const p=pac(S.pid);const pc=proximaCita(p.id);const na=deP('archivos',p.id).length;
   const cel=[['Dirección',p.direccion],['Código postal',p.cp],['Población',p.poblacion],['Nº paciente',p.codigo],['DNI',p.dni],['Fecha nacimiento',p.fnac?fdate(p.fnac)+' ('+edad(p.fnac)+' años)':''],['Teléf. fijo',p.fijo],['Móvil 1',p.movil1],['Móvil 2',p.movil2],['Email',p.email],['Compañía',p.compania+(p.poliza?' · póliza '+p.poliza:'')],['Tratamiento',p.tratamiento],['Fecha creación',fdate(isoD(new Date(p.creado)))],...(FEAT.agenda?[['Próxima cita',pc?`${fdate(pc.fecha)} ${pc.hora}`:'']]:[])];
   const meta=[`Nº <b>${p.codigo}</b>`,p.fnac?`<b>${edad(p.fnac)}</b> años`:'',telP(p)?`<b>${esc(telP(p))}</b>`:'',p.compania?esc(p.compania):'',p.tratamiento?esc(p.tratamiento):'',FEAT.agenda&&pc?`Próxima cita <b>${fdate(pc.fecha)} ${pc.hora}</b>`:''].filter(Boolean);
-  return `<div class="bar"><button class="link" data-act="volverLista">← Listado de pacientes</button></div>
+  return `<div class="bar"><button class="link" data-act="volverLista">Listado de pacientes</button></div>
   <div class="card"><div class="ficha-h" style="margin-bottom:0"><div><div class="pname">${esc(UP(p.nombre))}</div><div class="pmeta">${meta.map(x=>`<span>${x}</span>`).join('')}</div></div>
   <div class="acts"><button class="sm" data-act="navPac" data-d="-1" title="Paciente anterior" aria-label="Paciente anterior">‹</button><button class="sm" data-act="navPac" data-d="1" title="Paciente siguiente" aria-label="Paciente siguiente">›</button>
   ${FEAT.agenda?`<button class="sm" data-act="nuevaCita" data-pid="${p.id}">+ Cita</button>`:''}<button class="sm" data-act="subirArchivo">Subir fichero</button><button class="sm" data-act="editarPaciente">Modificar</button></div></div>
