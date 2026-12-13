@@ -193,6 +193,25 @@ input.flash,select.flash{animation:flash 1.2s ease-out}
 .prevwrap iframe{width:100%;height:78vh;border:0;background:var(--card);box-shadow:0 2px 10px rgba(0,0,0,.12);border-radius:2px}
 .today li{margin:3px 0}
 
+/* 3.4.0 */
+.navmas{display:flex}
+.navmas>summary{display:inline-flex!important;align-items:center;gap:7px;background:none!important;border:0!important;border-radius:0!important;border-bottom:3px solid transparent!important;color:#b9cbd8;padding:16px 12px!important;font-size:15px!important}
+.navmas>summary svg:last-child{opacity:.7}
+.navmas.active>summary{color:#fff;border-bottom-color:#6fc3e8!important}
+@media (hover:hover) and (pointer:fine){.navmas>summary:hover{color:#fff}}
+.navmas .pop{min-width:210px}.nav .navmas .pop button{display:flex!important;align-items:center;gap:9px;color:var(--ink);padding:9px 10px;border:0;border-radius:6px;font-size:15px}.navmas .pop button.sel{color:var(--ac);background:var(--ac2)}
+@media(max-width:760px){.navmas>summary{padding:10px 14px!important}.navmas>summary span{display:none}.nav .navmas .pop button{min-height:46px}.ib{min-width:40px;justify-content:center}}
+.gridtw{border:1px solid var(--line2);border-radius:8px;overflow:hidden}.gridt{width:100%;border-collapse:collapse;background:var(--card)}.gridt tr:first-child th{border-top:0}.gridt tr:last-child td{border-bottom:0}.gridt th:first-child,.gridt td:first-child{border-left:0}.gridt th:last-child,.gridt td:last-child{border-right:0}
+.gridt th,.gridt td{border:1px solid var(--line2);padding:0}
+.gridt th{background:var(--soft);font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;text-align:left;padding:8px 12px}
+.gridt .c-n{width:52px;text-align:center;color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums;background:var(--soft)}
+.gridt .c-a{width:1%;white-space:nowrap;padding:2px 4px}
+.gridt input.celda{border:0;border-radius:0;background:transparent;width:100%;padding:9px 12px;font:inherit;white-space:pre}
+.gridt input.celda:focus{outline:2px solid var(--ac);outline-offset:-2px;background:var(--ac2)}
+.ib{border:0!important;background:none!important;padding:7px!important;color:var(--mut);display:inline-flex;border-radius:6px!important}
+.ib:disabled{opacity:.3;cursor:default}.ib.danger{color:var(--mut)}
+@media (hover:hover) and (pointer:fine){.ib:not(:disabled):hover{color:var(--ink);background:var(--soft)!important}.ib.danger:not(:disabled):hover{color:#b42318}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 /* 3.3.0 */
 .cunogrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
 .cunocol{display:flex;flex-direction:column;gap:8px}
@@ -289,7 +308,7 @@ button svg,.tag svg,.alerg svg,.banner svg,.nube svg{flex:none}
 <div class="toast" id="toast" role="status"></div>
 <script>
 "use strict";
-const APP_VERSION='3.3.0';
+const APP_VERSION='3.4.0';
 /* ================= utilidades ================= */
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -370,6 +389,8 @@ const ICO={
   notes:'<path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/>',
   pencil:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
   check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  chevU:'<path d="M6 15l6-6 6 6"/>',
+  chevD:'<path d="M6 9l6 6 6-6"/>',
   x:'<path d="M6 6l12 12M18 6 6 18"/>',
   trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
   ban:'<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>',
@@ -734,29 +755,31 @@ function informeHTML(i){const p=pac(i.pacienteId)||{},c=cabDe(i.cabeceraId);
   return cabHTML(c)+`<h1>${esc(i.titulo||'Informe')}</h1>`+bloquePac(p)+`<div class="inf">${i.html}</div>`+firmaHTML(c,i.fecha,cunoHTML(cunoDe(i.cuno)))+pieHTML(c)}
 
 /* ================= estado ================= */
-const S={view:'home',pid:null,tab:'historial',q:'',f:{codigo:'',nombre:'',compania:'',tel:'',tel2:''},sort:{k:'nombre',dir:1},page:0,lastList:[],
+const S={view:'pacientes',pid:null,tab:'historial',q:'',f:{codigo:'',nombre:'',compania:'',tel:'',tel2:''},sort:{k:'nombre',dir:1},page:0,lastList:[],
   cfg:'cabeceras',agenda:hoy(),hq:'',hdesde:'',hhasta:'',gq:'',rq:'',drafts:{},editHist:null,editInf:null,prefillRecibo:null};
 function go(view,extra={}){Object.assign(S,{view},extra);render();window.scrollTo(0,0)}
 function render(){
   if(DIC)pararDictado();
   if(!SES.user){renderLogin();return}
   if(S.view==='paciente'&&!pac(S.pid))S.view='pacientes';
-  if((S.view==='recetas'&&!FEAT.recetas)||(S.view==='agenda'&&!FEAT.agenda))S.view='home';
+  if(S.view==='home'||(S.view==='recetas'&&!FEAT.recetas)||(S.view==='agenda'&&!FEAT.agenda))S.view='pacientes';
   if(S.view==='paciente'&&S.tab==='recetas'&&!FEAT.recetas)S.tab='historial';
   renderHeader();
   const V={home:vHome,pacientes:vPacientes,nuevoPaciente:vNuevoPaciente,paciente:vPaciente,gafas:vGafasG,recetas:vRecetasG,tratamientos:vTratamientos,export:vExport,agenda:vAgenda,config:vConfig,buscar:vBuscar};
   $('#app').innerHTML=V[S.view]();
   if(S.view==='pacientes'){pintarPacientes();const q=$('#gq');if(q&&!matchMedia('(pointer:coarse)').matches)q.focus()}
-  if(S.view==='home'){const q=$('#tq');if(q&&!matchMedia('(pointer:coarse)').matches)q.focus()}
+  if($('#lt'))ltNum();
   if(S.view==='paciente'&&S.tab==='historial'){const h=$('#hlist');if(h)h.scrollTop=h.scrollHeight}
   if(S.view==='paciente'&&(S.tab==='facturas'||S.tab==='recibos'))initDocForm();
   refrescarPrevias();
 }
+const MAS=[['gafas','glasses','Gafas recetadas'],...(FEAT.recetas?[['recetas','rx','Recetas']]:[]),['tratamientos','tag','Tratamientos'],['export','down','Exportaciones'],['config','cog','Configuración']];
+const navMas=cur=>`<details class="menu navmas izq${MAS.some(m=>m[0]===cur)?' active':''}"><summary aria-label="Más opciones">${ico('dots',17)}<span>${MAS.find(m=>m[0]===cur)?.[2]||'Más'}</span>${ico('chevD',14)}</summary><div class="pop">${MAS.map(([v,i,l])=>`<button data-act="nav" data-view="${v}" class="${cur===v?'sel':''}">${ico(i,16)} ${l}</button>`).join('')}</div></details>`;
 function renderHeader(){const h=$('#hdr');h.hidden=false;
-  const it=[['home','home','Inicio'],['pacientes','users','Pacientes'],...(FEAT.agenda?[['agenda','cal','Agenda']]:[]),['buscar','notes','Buscar historial']];
+  const it=[['pacientes','users','Pacientes'],...(FEAT.agenda?[['agenda','cal','Agenda']]:[]),['buscar','notes','Buscar historial']];
   const cur=S.view==='paciente'||S.view==='nuevoPaciente'?'pacientes':S.view;
-  h.innerHTML=`<div class="hin"><a class="brand" href="#" data-act="nav" data-view="home" title="Ir a Inicio">${ico('eye',24)}<span>${esc(D.config.nombreApp)}</span><small class="vapp" title="Versión del programa">v${APP_VERSION}</small></a>
-  <nav class="nav">${it.map(([v,i,l])=>`<button data-act="nav" data-view="${v}" class="${cur===v?'active':''}">${ico(i,17)}<span>${l}</span></button>`).join('')}</nav>
+  h.innerHTML=`<div class="hin"><a class="brand" href="#" data-act="nav" data-view="pacientes" title="Ir a Pacientes">${ico('eye',24)}<span>${esc(D.config.nombreApp)}</span><small class="vapp" title="Versión del programa">v${APP_VERSION}</small></a>
+  <nav class="nav">${it.map(([v,i,l])=>`<button data-act="nav" data-view="${v}" class="${cur===v?'active':''}">${ico(i,17)}<span>${l}</span></button>`).join('')}${navMas(cur)}</nav>
   <div class="tsearch">${ico('search',16)}<input id="tq" type="search" placeholder="Buscar paciente…" autocomplete="off" aria-label="Buscar paciente por nombre, nº, DNI o teléfono"><div id="tres" class="tres" hidden></div></div>
   <span id="nubeEst" class="nube" data-act="nubeSync" role="button" tabindex="0"></span><div class="user"><span class="unom">${esc(yo().nombre)}</span><button class="sm" data-act="bloquear" title="Bloquear la pantalla">Bloquear</button><button class="sm" data-act="salir">Salir</button></div></div>`;pintarNube()}
 function pintarTres(q){const box=$('#tres');if(!box)return;q=q.trim();if(q.length<2){box.hidden=true;return}const L=buscarPacientes(q);box.hidden=false;
@@ -999,7 +1022,7 @@ function vBuscar(){const q=S.hq.trim();let L=[];
 
 /* ================= configuración ================= */
 const CFGT=[['cabeceras','Cabeceras'],['series','Series factura'],['companias','Compañías'],['servicios','Servicios'],['textos','Textos rápidos'],['usuarios','Usuario'],['nube','Nube'],['ia','Inteligencia artificial'],['general','General'],['copia','Copia de seguridad']];
-function vConfig(){return `<div class="bar"><h2>Configuración</h2></div><div class="cfgnav">${CFGT.map(([k,l])=>`<button data-act="cfgTab" data-k="${k}" class="${S.cfg===k?'active':''}">${l}</button>`).join('')}</div>`+({cabeceras:cCabeceras,series:cSeries,companias:()=>cLista('companias','Compañías aseguradoras','Una por línea. “PRIVADO” es la opción por defecto en pacientes nuevos.'),servicios:cServicios,textos:()=>cLista('textosRapidos','Textos rápidos del historial','Uno por línea. Aparecen como botones encima del cuadro de historial y se insertan al pulsarlos.'),usuarios:cUsuarios,nube:cNube,ia:cIA,general:cGeneral,copia:vCopia})[S.cfg]()}
+function vConfig(){return `<div class="bar"><h2>Configuración</h2></div><div class="cfgnav">${CFGT.map(([k,l])=>`<button data-act="cfgTab" data-k="${k}" class="${S.cfg===k?'active':''}">${l}</button>`).join('')}</div>`+({cabeceras:cCabeceras,series:cSeries,companias:()=>cTabla('companias','Compañías aseguradoras','La primera («PRIVADO») es la que sale por defecto en pacientes nuevos.','Compañía'),servicios:cServicios,textos:()=>cTabla('textosRapidos','Textos rápidos del historial','Salen como botones encima del cuadro de historial, en este orden, y se insertan al pulsarlos.','Texto'),usuarios:cUsuarios,nube:cNube,ia:cIA,general:cGeneral,copia:vCopia})[S.cfg]()}
 function cCabeceras(){const c=D.config;return c.cabeceras.map(h=>`<form class="card" data-form="guardarCab" data-id="${h.id}"><div class="bar"><h3 style="margin:0">${esc(h.nombre)}</h3>${c.cabeceraDef===h.id?'<span class="tag">Predeterminada</span>':''}<span class="grow"></span>${c.cabeceraDef!==h.id?`<button type="button" class="sm" data-act="cabDef" data-id="${h.id}">Hacer predeterminada</button>`:''}<button type="button" class="sm" data-act="cabPrev" data-id="${h.id}">Vista previa</button>${c.cabeceras.length>1?`<button type="button" class="sm danger" data-act="cabDel" data-id="${h.id}">Eliminar</button>`:''}</div>
   <div class="grid"><label>Nombre interno<input name="nombre" value="${esc(h.nombre)}" required></label><label class="span3">Título (línea grande)<input name="titulo" value="${esc(h.titulo)}"></label>
   <label class="span2">Médico / segunda línea<input name="subtitulo" value="${esc(h.subtitulo)}"></label><label>Nº colegiado<input name="colegiado" value="${esc(h.colegiado)}"></label><span></span>
@@ -1017,6 +1040,11 @@ function cSeries(){const ej=s=>fmtNum(s,1,new Date().getFullYear());
   return `<div class="card"><p class="mut" style="margin-top:0">Formato del número: <code>{serie}</code> código de la serie, <code>{n}</code> número correlativo, <code>{n4}</code> número con 4 cifras (0001), <code>{año}</code> año (2026), <code>{aa}</code> año con 2 cifras. Si el formato incluye el año, la numeración vuelve a 1 cada año.</p>
   <div class="scroll"><table class="list" id="seriesT"><thead><tr><th>Nombre</th><th>Para</th><th>Código</th><th>Formato</th><th>Ejemplo</th><th>Emitidos</th><th></th></tr></thead><tbody>${D.config.series.map(s=>{const n=listaDe(s.tipo).filter(x=>x.serieId===s.id).length;return `<tr data-id="${s.id}"><td><input data-k="nombre" value="${esc(s.nombre)}"></td><td><select data-k="tipo" ${n?'disabled':''}><option value="factura" ${s.tipo==='factura'?'selected':''}>Facturas</option><option value="recibo" ${s.tipo==='recibo'?'selected':''}>Recibos</option></select></td><td><input data-k="codigo" value="${esc(s.codigo)}" style="width:80px"></td><td><input data-k="formato" value="${esc(s.formato)}" style="width:170px"></td><td class="mut">${esc(ej(s))}</td><td>${n}</td><td>${n?'':`<button class="sm danger" data-act="serieDel" data-id="${s.id}">✕</button>`}</td></tr>`}).join('')}</tbody></table></div>
   <div class="bar" style="margin:12px 0 0"><button data-act="serieAdd">+ Añadir serie</button><span class="grow"></span><button class="primary" data-act="seriesSave">Guardar series</button></div></div>`}
+const filaLT=(v,col)=>`<tr><td class="c-n"></td><td><input class="celda" value="${esc(v)}" aria-label="${col}"></td><td class="c-a"><button type="button" class="ib" data-act="ltMove" data-d="-1" title="Subir" aria-label="Subir">${ico('chevU',15)}</button><button type="button" class="ib" data-act="ltMove" data-d="1" title="Bajar" aria-label="Bajar">${ico('chevD',15)}</button><button type="button" class="ib danger" data-act="ltDel" title="Quitar" aria-label="Quitar">${ico('trash',15)}</button></td></tr>`;
+function cTabla(k,titulo,ayuda,col){return `<div class="card" style="max-width:720px"><h3>${titulo}</h3><p class="mut sm" style="margin-top:0">${ayuda} Intro pasa a la fila siguiente.</p>
+  <div class="gridtw"><table class="gridt" id="lt" data-k="${k}" data-col="${col}"><thead><tr><th class="c-n">Nº</th><th>${col}</th><th class="c-a"><span class="sr">Acciones</span></th></tr></thead><tbody>${D.config[k].map(v=>filaLT(v,col)).join('')}</tbody></table></div>
+  <div class="bar" style="margin:12px 0 0"><button data-act="ltAdd">Añadir fila</button><span class="grow"></span><button class="primary" data-act="ltSave">Guardar</button></div></div>`}
+function ltNum(){$$('#lt tbody tr').forEach((tr,i,a)=>{tr.cells[0].textContent=i+1;const b=tr.querySelectorAll('[data-act=ltMove]');b[0].disabled=i===0;b[1].disabled=i===a.length-1})}
 function cLista(k,titulo,ayuda){return `<form class="card" data-form="guardarLista" data-k="${k}" style="max-width:700px"><h3>${titulo}</h3><p class="mut sm" style="margin-top:0">${ayuda}</p><textarea name="v" rows="12">${esc(D.config[k].join('\n'))}</textarea><div class="bar" style="margin:12px 0 0"><button class="primary">Guardar</button></div></form>`}
 function cServicios(){return `<div class="card"><p class="mut" style="margin-top:0">El precio es el <b>precio final con IVA incluido</b> (lo que paga el paciente). Déjalo en 0 si varía cada vez (p. ej. gafas); en la factura lo escribes a mano.</p>
   <div class="scroll"><table class="list" id="servT"><thead><tr><th>Servicio</th><th>Precio (IVA incl.)</th><th>IVA %</th><th></th></tr></thead><tbody>${D.config.servicios.map(s=>`<tr data-id="${s.id}"><td><input data-k="nombre" value="${esc(s.nombre)}"></td><td><input data-k="precio" class="num" value="${n2(s.precio)}" style="width:120px"></td><td><select data-k="iva">${IVAS.map(x=>`<option ${+s.iva===x?'selected':''}>${x}</option>`).join('')}</select></td><td><button class="sm danger" data-act="servDel" data-id="${s.id}">✕</button></td></tr>`).join('')}</tbody></table></div>
@@ -1314,13 +1342,17 @@ const ACT={
     for(const tp of['factura','recibo'])if(!D.config.series.some(s=>s.tipo===tp)){toast('Debe haber al menos una serie de '+tp+'s');return}
     if(D.config.series.some(s=>!/\{n4?\}/.test(s.formato))){toast('El formato debe incluir {n} o {n4}');return}
     await guardarCfg();render();toast('Series guardadas')},
+  ltAdd:()=>{const tb=$('#lt tbody');tb.insertAdjacentHTML('beforeend',filaLT('',$('#lt').dataset.col));ltNum();tb.lastElementChild.querySelector('.celda').focus()},
+  ltDel:(d,el)=>{const tr=el.closest('tr'),sig=tr.nextElementSibling||tr.previousElementSibling;tr.remove();ltNum();if(sig)sig.querySelector('.celda').focus()},
+  ltMove:(d,el)=>{const tr=el.closest('tr');if(+d.d<0&&tr.previousElementSibling)tr.after(tr.previousElementSibling);else if(+d.d>0&&tr.nextElementSibling)tr.before(tr.nextElementSibling);ltNum();if(!el.disabled)el.focus()},
+  ltSave:async()=>{const k=$('#lt').dataset.k;D.config[k]=[...new Set($$('#lt .celda').map(i=>k==='textosRapidos'?i.value.replace(/^\s+/,'').replace(/\s+$/,' '):i.value.trim()).filter(v=>v.trim()))];await guardarCfg();render();toast('Guardado')},
   servAdd:()=>{const t=leerTabla('servT');D.config.servicios=t.map(r=>({id:r.id,nombre:r.nombre,precio:pnum(r.precio),iva:+r.iva}));D.config.servicios.push({id:uid(),nombre:'',precio:0,iva:0});render();const ins=$$('#servT [data-k=nombre]');ins[ins.length-1].focus()},
   servDel:d=>{const t=leerTabla('servT');D.config.servicios=t.filter(r=>r.id!==d.id).map(r=>({id:r.id,nombre:r.nombre,precio:pnum(r.precio),iva:+r.iva}));render();toast('Pulsa “Guardar servicios” para confirmar')},
   servSave:async()=>{D.config.servicios=leerTabla('servT').filter(r=>r.nombre).map(r=>({id:r.id,nombre:r.nombre,precio:r2(pnum(r.precio)),iva:+r.iva}));await guardarCfg();render();toast('Servicios guardados')},
   exportar:()=>exportar(),
   importar:()=>$('#fimport').click(),
   bloquear:()=>bloquear(),
-  salir:()=>{SES.locked=false;SES.user=null;NUBE.auth=null;NUBE.ck=null;ss.del('cl_auth');if(DIC)pararDictado();$$('.ov').forEach(o=>o.remove());S.view='home';pantallaAcceso(NUBE.cfg?'login':'conectar')},
+  salir:()=>{SES.locked=false;SES.user=null;NUBE.auth=null;NUBE.ck=null;ss.del('cl_auth');if(DIC)pararDictado();$$('.ov').forEach(o=>o.remove());S.view='pacientes';pantallaAcceso(NUBE.cfg?'login':'conectar')},
   nubeSync:async()=>{const n=await sincronizar();toast(NUBE.error?'Error: '+NUBE.error:n?n+' cambios recibidos':'Todo al día')},
   copiarReglas:async()=>{const t=$('#reglasTxt');try{await navigator.clipboard.writeText(t.value);toast('Reglas copiadas')}catch(e){t.select();document.execCommand('copy');toast('Reglas copiadas')}},
   fbOlvido:async()=>{const em=($('[name=email]')||{}).value;if(!em){toast('Escribe tu correo primero');return}try{await authPost('sendOobCode',{requestType:'PASSWORD_RESET',email:em.trim()});toast('Te hemos enviado un correo para cambiar la contraseña')}catch(e){toast(e.message)}},
@@ -1413,7 +1445,7 @@ document.addEventListener('click',e=>{$$('details.menu[open]').forEach(m=>{if(!m
 document.addEventListener('click',e=>{const b=$('#tres');if(b&&!b.hidden&&!e.target.closest('.tsearch'))b.hidden=true});
 document.addEventListener('toggle',e=>{const d=e.target;if(!d.classList)return;if(d.classList.contains('mas'))S.verDatos=d.open;
   if(d.classList.contains('menu')&&d.open){const r=d.querySelector('summary').getBoundingClientRect(),pop=d.querySelector('.pop');const alto=pop.offsetHeight||44;
-    pop.style.right=Math.max(8,innerWidth-r.right)+'px';pop.style.top=(r.bottom+4+alto>innerHeight?r.top-4-alto:r.bottom+4)+'px'}},true);
+    if(d.classList.contains('izq')){pop.style.right='auto';pop.style.left=Math.max(8,Math.min(r.left,innerWidth-pop.offsetWidth-8))+'px'}else pop.style.right=Math.max(8,innerWidth-r.right)+'px';pop.style.top=(r.bottom+4+alto>innerHeight?r.top-4-alto:r.bottom+4)+'px'}},true);
 window.addEventListener('scroll',()=>$$('details.menu[open]').forEach(m=>m.open=false),{passive:true,capture:true});
 document.addEventListener('click',e=>{const cel=e.target.tagName==='TD'&&e.target.querySelector(':scope>.selDoc');if(cel){cel.checked=!cel.checked;cel.dispatchEvent(new Event('change',{bubbles:true}));return}const cmd=e.target.closest('[data-cmd]');if(cmd){e.preventDefault();const c=cmd.dataset.cmd;$('#infEd').focus();if(c==='h')document.execCommand('formatBlock',false,'h3');else document.execCommand(c);schedPreview();return}
   const el=e.target.closest('[data-act]');if(!el)return;if(el.tagName==='A')e.preventDefault();const f=ACT[el.dataset.act];if(f)f(el.dataset,el,e)});
@@ -1443,7 +1475,7 @@ document.addEventListener('change',e=>{const t=e.target;
     if(t.name==='serieId'||t.name==='fecha')actualizarNumero(f);
     if(t.name==='facturaId'){const fa=D.facturas.find(x=>x.id===t.value);if(fa){f.total.value=n2(fa.total);f.iva.value=fa.iva;calcDoc(f,'total');if(!f.descripcion.value)f.descripcion.value=fa.descripcion||''}}}
 });
-document.addEventListener('keydown',e=>{const t=e.target;
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t.classList&&t.classList.contains('celda')){e.preventDefault();const n=t.closest('tr').nextElementSibling;if(n)n.querySelector('.celda').focus();else ACT.ltAdd();return}
   if(t.id==='tq'&&e.key==='Escape'){t.value='';pintarTres('');t.blur();return}
   if(t.id==='tq'&&e.key==='ArrowDown'){const b=$('#tres .tr-item');if(b){e.preventDefault();b.focus()}return}
   if(t.classList&&t.classList.contains('tr-item')&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();const n=e.key==='ArrowDown'?t.nextElementSibling:t.previousElementSibling;if(n&&n.classList.contains('tr-item'))n.focus();else if(e.key==='ArrowUp')$('#tq').focus();return}
@@ -1458,7 +1490,7 @@ function rerenderKeep(t){clearTimeout(rerenderKeep._t);const id=t.id;rerenderKee
 $('#fimport').addEventListener('change',async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;
   try{const data=JSON.parse(await file.text());if(data.app!=='gestion-clinica-oftalmologica'||!data.config)throw new Error('El archivo no es una copia de este programa');
     if(!(await confirmar(`La copia es del ${fdt(data.exportado)} y contiene ${(data.pacientes||[]).length} pacientes, ${(data.historial||[]).length} entradas de historial y ${(data.facturas||[]).length} facturas.<br><br><b>Se sustituirán todos los datos actuales, también en la nube.</b> ¿Continuar?`,'Restaurar','danger')))return;
-    await restaurarNube(data);go('home');toast('Copia restaurada; subiendo a la nube…')}catch(err){toast('No se pudo restaurar: '+err.message)}});
+    await restaurarNube(data);go('pacientes');toast('Copia restaurada; subiendo a la nube…')}catch(err){toast('No se pudo restaurar: '+err.message)}});
 $('#flogo').addEventListener('change',e=>{const file=e.target.files[0];e.target.value='';if(!file)return;if(file.size>700*1024){toast('El logo es demasiado grande (máx. 700 KB)');return}
   const fr=new FileReader();fr.onload=async()=>{const h=D.config.cabeceras.find(c=>c.id===S.logoFor);if(h){h.logo=fr.result;await guardarCfg();render();toast('Logo guardado')}};fr.readAsDataURL(file)});
 $('#ffiles').addEventListener('change',async e=>{const files=[...e.target.files];e.target.value='';if(!files.length||!S.pid)return;let n=0;
