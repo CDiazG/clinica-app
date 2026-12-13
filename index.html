@@ -193,6 +193,10 @@ input.flash,select.flash{animation:flash 1.2s ease-out}
 .prevwrap iframe{width:100%;height:78vh;border:0;background:var(--card);box-shadow:0 2px 10px rgba(0,0,0,.12);border-radius:2px}
 .today li{margin:3px 0}
 
+/* 3.3.0 */
+.cunogrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.cunocol{display:flex;flex-direction:column;gap:8px}
+.cunoprev iframe{height:150px}
 /* 3.2.2 */
 .hacts{flex-direction:column;align-items:stretch}
 @media(max-width:700px){.hacts{flex-direction:row;justify-content:flex-end;align-items:center}}
@@ -285,7 +289,7 @@ button svg,.tag svg,.alerg svg,.banner svg,.nube svg{flex:none}
 <div class="toast" id="toast" role="status"></div>
 <script>
 "use strict";
-const APP_VERSION='3.2.2';
+const APP_VERSION='3.3.0';
 /* ================= utilidades ================= */
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -426,6 +430,9 @@ const CFG_DEF={id:'config',nombreApp:'Clínica Oftalmológica',minutosBloqueo:30
   usuarios:[],
   cabeceras:[{id:'cab1',nombre:'Principal',titulo:'Clínica Oftalmológica',subtitulo:'',colegiado:'',lineas:'Dirección · C.P. Ciudad\nTel. 000 000 000 · email@clinica.es',razonSocial:'',nif:'',pie:'',logo:''}],
   cabeceraDef:'cab1',
+  cunos:[{id:'iov',nombre:'Instituto Oftalmológico de Valencia',lineas:'INSTITUTO OFTALMOLÓGICO\nDE VALENCIA\nCIF B96638291\nC/ San Vicente Mártir, 63 · Valencia'},
+    {id:'mdl',nombre:'Dr. Manuel Díaz Llopis',lineas:'Dr. Manuel Díaz Llopis\nOFTALMOLOGÍA\nNº col.: '}],
+  cunoDef:'iov',
   series:[{id:'sf1',nombre:'Facturas',tipo:'factura',codigo:'1',formato:'{serie}.{n}.{año}'},{id:'sr1',nombre:'Recibos',tipo:'recibo',codigo:'',formato:'{n4}'}],
   companias:['PRIVADO','Adeslas','Asisa','Sanitas','DKV','Mapfre','Occident','FIATC'],
   servicios:[{id:'s1',nombre:'Consulta oftalmológica',precio:60,iva:0},{id:'s2',nombre:'Revisión oftalmológica',precio:45,iva:0},{id:'s3',nombre:'Tomografía de coherencia óptica (OCT)',precio:70,iva:0},{id:'s4',nombre:'Campimetría',precio:50,iva:0},{id:'s5',nombre:'Topografía corneal',precio:50,iva:0},{id:'s6',nombre:'Montura y cristales',precio:0,iva:10},{id:'s7',nombre:'Lentes de contacto',precio:0,iva:10}],
@@ -681,6 +688,9 @@ table.tt{margin-left:auto;border-collapse:collapse;min-width:260px}table.tt td{p
 .imp-box{border:2px solid #0b5f86;font-size:16pt;font-weight:700;padding:8px 18px;border-radius:4px}
 .rtext{font-size:11.5pt;line-height:1.7;margin:20px 0}
 .firma{margin-top:46px;border-top:1px solid #555;width:230px;text-align:center;font-size:9pt;color:#444;padding-top:4px;margin-left:auto}
+.fzona{display:flex;align-items:flex-end;justify-content:flex-end;gap:28px;break-inside:avoid}.fzona .firma{margin-left:0}
+.cuno{display:inline-block;border:3px double #23479a;border-radius:12px;color:#23479a;padding:9px 16px;text-align:center;font-size:8.5pt;line-height:1.35;font-weight:600;transform:rotate(-4deg);opacity:.9;letter-spacing:.02em;max-width:250px}
+.cuno div:first-child{font-size:9.5pt;font-weight:800}
 table.gx{border-collapse:collapse;margin:8px 0 14px}table.gx th,table.gx td{border:1px solid #888;padding:6px 14px;text-align:center}table.gx th{background:#eef3f6}
 .rx{font-size:12pt;margin:10px 0}.rx li{margin:8px 0}.rx small{display:block;color:#333;font-size:10.5pt}
 .inf{font-size:11pt;line-height:1.55}
@@ -697,7 +707,10 @@ function bloquePac(p,ext){const L=[['Paciente',`<b>${esc(UP(p.nombre))}</b>`],['
   return `<div class="pbox">${L.map(([k,v])=>`<div>${k}: ${v}</div>`).join('')}${W.map(([k,v])=>`<div class="w"><b>${k}:</b> ${esc(v)}</div>`).join('')}</div>`}
 const pieImp=()=>`<div class="pf">Impreso el ${fdt(Date.now())}. Documento confidencial con datos de salud.</div>`;
 function imprimirHistoria(p,lista,titulo){imprimir('Historial - '+p.nombre,historiaHTML(p,lista,titulo))}
-function firmaHTML(c,fecha){return `<p style="margin-top:22px">${fechaLarga(fecha)}</p><div class="firma">${esc(c.subtitulo||'Firma del facultativo')}${c.colegiado?'<br>Nº col. '+esc(c.colegiado):''}</div>`}
+function cunoDe(id){const L=D.config.cunos||[];if(id==='no')return null;return L.find(x=>x.id===id)||L.find(x=>x.id===D.config.cunoDef)||null}
+function cunoHTML(k){if(!k)return'';const ls=String(k.lineas||'').split('\n').map(l=>l.trim()).filter(l=>l&&!/:\s*$/.test(l));return ls.length?`<div class="cuno">${ls.map(l=>`<div>${esc(l)}</div>`).join('')}</div>`:''}
+const cunoOpts=sel=>(D.config.cunos||[]).map(k=>`<option value="${k.id}" ${k.id===sel?'selected':''}>${esc(k.nombre)}</option>`).join('')+`<option value="no" ${sel==='no'?'selected':''}>Sin cuño</option>`;
+function firmaHTML(c,fecha,cuno){if(cuno)return `<p style="margin-top:22px">${fechaLarga(fecha)}</p><div class="fzona">${cuno}<div class="firma">${esc(c.subtitulo||'Firma del facultativo')}${c.colegiado?'<br>Nº col. '+esc(c.colegiado):''}</div></div>`;return `<p style="margin-top:22px">${fechaLarga(fecha)}</p><div class="firma">${esc(c.subtitulo||'Firma del facultativo')}${c.colegiado?'<br>Nº col. '+esc(c.colegiado):''}</div>`}
 function recetaHTML(r){const p=pac(r.pacienteId)||{},c=cabDe(r.cabeceraId);
   return cabHTML(c)+`<h1>Receta médica</h1>`+bloquePac(p)+`<ol class="rx">${r.items.map(i=>`<li><b>${esc(i.med)}</b>${i.pos||i.dur?`<small>${esc([i.pos,i.dur].filter(Boolean).join(' — '))}</small>`:''}</li>`).join('')}</ol>${r.indicaciones?`<p><b>Indicaciones:</b><br>${nl2br(r.indicaciones)}</p>`:''}`+firmaHTML(c,r.fecha)+pieHTML(c)}
 const gv=(g,k)=>esc((g||{})[k]||'');
@@ -718,7 +731,7 @@ function reciboHTML(r){const c=cabDe(r.cabeceraId),cl=r.cliente||{},fac=r.factur
   <p class="rtext">${esc(c.razonSocial||c.titulo)}${c.nif?' (NIF '+esc(c.nif)+')':''} ha recibido de <b>${esc(cl.nombre)}</b>${cl.dni?', con DNI/NIF '+esc(cl.dni):''}, la cantidad de <b>${esc(numLetras(r.total))}</b> (${eur(r.total)}) en concepto de: ${esc([r.concepto,r.descripcion].filter(Boolean).join(' — '))}${fac?' (factura nº '+esc(fac.numero)+')':''}.</p>
   ${r.iva?`<p class="sm">Base ${eur(r.base)} + IVA ${r.iva} % ${eur(r.cuota)}</p>`:''}<p>Forma de pago: ${esc(r.formaPago)}</p>`+firmaHTML(c,r.fecha)+pieHTML(c)}
 function informeHTML(i){const p=pac(i.pacienteId)||{},c=cabDe(i.cabeceraId);
-  return cabHTML(c)+`<h1>${esc(i.titulo||'Informe')}</h1>`+bloquePac(p)+`<div class="inf">${i.html}</div>`+firmaHTML(c,i.fecha)+pieHTML(c)}
+  return cabHTML(c)+`<h1>${esc(i.titulo||'Informe')}</h1>`+bloquePac(p)+`<div class="inf">${i.html}</div>`+firmaHTML(c,i.fecha,cunoHTML(cunoDe(i.cuno)))+pieHTML(c)}
 
 /* ================= estado ================= */
 const S={view:'home',pid:null,tab:'historial',q:'',f:{codigo:'',nombre:'',compania:'',tel:'',tel2:''},sort:{k:'nombre',dir:1},page:0,lastList:[],
@@ -912,7 +925,7 @@ function calcDoc(f,src){const iva=+f.iva.value;if(src==='base'||src==='total')f.
 /* ---------- informes ---------- */
 function tInformes(p){const L=deP('informes',p.id).sort(byFechaDesc);const ed=S.editInf&&D.informes.find(i=>i.id===S.editInf);
   return `<div class="card p0">${L.length?`<table class="list"><thead><tr><th>Fecha</th><th>Título</th><th>Informe</th><th></th></tr></thead><tbody>${L.map(i=>{const t=i.html.replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();return `<tr><td class="nowrap">${fdate(i.fecha)}</td><td><b>${esc(i.titulo)}</b></td><td class="mut">${esc(t.slice(0,140))}${t.length>140?'…':''}</td><td class="r"><div class="acts"><button class="sm" data-act="printDoc" data-s="informes" data-id="${i.id}">Imprimir</button><button class="sm" data-act="editarInf" data-id="${i.id}">Editar</button>${masMenu(`<button class="danger" data-act="borrarDoc" data-s="informes" data-id="${i.id}">Borrar informe</button>`)}</div></td></tr>`}).join('')}</tbody></table>`:'<div class="empty">Sin informes.</div>'}</div>
-  <div class="infgrid"><form class="card" data-form="crearInforme" id="finf" style="margin:0"><h3>${ed?'Editar informe':'Crear informe'}</h3><div class="grid"><label class="span2">Título<input name="titulo" required value="${esc(ed?ed.titulo:'Informe oftalmológico')}"></label><label>Fecha<input type="date" name="fecha" value="${ed?ed.fecha:hoy()}" required></label><label>Cabecera<select name="cabeceraId">${cabOpts(ed&&ed.cabeceraId)}</select></label></div>
+  <div class="infgrid"><form class="card" data-form="crearInforme" id="finf" style="margin:0"><h3>${ed?'Editar informe':'Crear informe'}</h3><div class="grid"><label class="span2">Título<input name="titulo" required value="${esc(ed?ed.titulo:'Informe oftalmológico')}"></label><label>Fecha<input type="date" name="fecha" value="${ed?ed.fecha:hoy()}" required></label><label>Cabecera<select name="cabeceraId">${cabOpts(ed&&ed.cabeceraId)}</select></label><label class="span2">Cuño<select name="cuno">${cunoOpts(ed&&ed.cuno||D.config.cunoDef)}</select></label></div>
   <div style="margin-top:10px"><div class="toolbar"><button type="button" data-cmd="bold"><b>N</b></button><button type="button" data-cmd="italic"><i>K</i></button><button type="button" data-cmd="underline"><u>S</u></button><button type="button" data-cmd="insertUnorderedList">• Lista</button><button type="button" data-cmd="h">Título</button>${micBtn('#infEd','Dictar','sm')}<button type="button" data-act="iaInf">${icoS('spark',14)} Redactar con IA</button><span class="grow"></span><button type="button" data-act="infUltima">Insertar última visita</button><button type="button" data-act="infAnt">Insertar alergias</button></div>
   <div class="editor" id="infEd" contenteditable="true">${ed?ed.html:''}</div></div>
   <div class="bar" style="margin:12px 0 0"><button class="primary" name="print" value="1">${ed?'Guardar':'Crear'} e imprimir</button><button>${ed?'Guardar cambios':'Solo guardar'}</button>${ed?'<button type="button" data-act="cancelInf">Cancelar edición</button>':''}</div></form>
@@ -922,11 +935,12 @@ function pintarPrevia(fr,html){if(!fr)return;let st=0;try{st=fr.contentWindow.sc
 function docDesdeForm(f){const o=formObj(f);const srv=D.config.servicios.find(x=>x.id===o.servicioId);const iva=+o.iva||0;let total=r2(pnum(o.total)),base=r2(pnum(o.base));if(!total&&base)total=r2(base*(1+iva/100));if(!base&&total)base=r2(total/(1+iva/100));
   return{tipo:f.dataset.tipo,numero:o.numero||'—',fecha:o.fecha||hoy(),pacienteId:S.pid,cabeceraId:o.cabeceraId,concepto:srv?srv.nombre:(o.concepto||''),descripcion:o.descripcion||'',base,iva,cuota:r2(total-base),total,formaPago:o.formaPago,cliente:o.cliente||{},estado:'emitida',facturaId:o.facturaId||null}}
 const historiaHTML=(p,lista,titulo)=>cabHTML(cabDe())+`<h1>${esc(titulo)}</h1>`+bloquePac(p,true)+lista.map(e=>`<div class="he"><b>${fdate(e.fecha)}</b><div>${esc(e.texto)}</div></div>`).join('')+pieImp();
-function refrescarPrevias(){const fi=$('#finf');if(fi)pintarPrevia($('#infPrev'),informeHTML({pacienteId:S.pid,titulo:fi.titulo.value,fecha:fi.fecha.value||hoy(),cabeceraId:fi.cabeceraId.value,html:$('#infEd').innerHTML}));
+function refrescarPrevias(){const fi=$('#finf');if(fi)pintarPrevia($('#infPrev'),informeHTML({pacienteId:S.pid,titulo:fi.titulo.value,fecha:fi.fecha.value||hoy(),cabeceraId:fi.cabeceraId.value,cuno:fi.cuno.value,html:$('#infEd').innerHTML}));
   const fd=$('#fdoc');if(fd){const d=docDesdeForm(fd);pintarPrevia($('#docPrev'),d.tipo==='factura'?facturaHTML(d):reciboHTML(d))}
   const fg=$('#fgafas');if(fg)pintarPrevia($('#gafasPrev'),gafasHTML({pacienteId:S.pid,...formObj(fg)}));
+  $$('[data-form=guardarCunos]').forEach(f=>{const o=formObj(f);f.querySelectorAll('.cunocol').forEach((col,ix)=>{const k=D.config.cunos[ix];if(!k)return;pintarPrevia(col.querySelector('iframe'),`<div style="padding:10px 4px">${cunoHTML({lineas:o['l_'+k.id]??k.lineas})||'<p class=\'sm\'>(vacío)</p>'}</div>`)})});
   $$('[data-form=guardarCab]').forEach(f=>{const h={...D.config.cabeceras.find(c=>c.id===f.dataset.id),...formObj(f)};pintarPrevia(f.querySelector('.cabprev iframe'),cabHTML(h)+'<h1>Documento de ejemplo</h1><p>Así se verá esta cabecera en facturas, recibos, recetas e informes.</p>'+firmaHTML(h,hoy())+pieHTML(h))})}
-const esFormPrevia=f=>!!f&&(['finf','fdoc','fgafas'].includes(f.id)||f.dataset.form==='guardarCab');
+const esFormPrevia=f=>!!f&&(['finf','fdoc','fgafas'].includes(f.id)||f.dataset.form==='guardarCab'||f.dataset.form==='guardarCunos');
 let _pvT;const schedPreview=()=>{clearTimeout(_pvT);_pvT=setTimeout(refrescarPrevias,120)};
 
 /* ---------- archivos ---------- */
@@ -993,7 +1007,12 @@ function cCabeceras(){const c=D.config;return c.cabeceras.map(h=>`<form class="c
   <label class="span2">Razón social (para facturas)<input name="razonSocial" value="${esc(h.razonSocial)}"></label><label>NIF / CIF<input name="nif" value="${esc(h.nif)}"></label>
   <div><div class="lbl" style="margin-top:0">Logo</div><div class="bar" style="margin:4px 0 0">${h.logo?`<img class="logo-prev" src="${h.logo}" alt="Logo">`:''}<button type="button" class="sm" data-act="cabLogo" data-id="${h.id}">${h.logo?'Cambiar':'Subir'}</button>${h.logo?`<button type="button" class="sm danger" data-act="cabLogoDel" data-id="${h.id}">Quitar</button>`:''}</div></div></div>
   <div class="cabprev"><iframe title="Vista previa de la cabecera"></iframe></div>
-  <div class="bar" style="margin:12px 0 0"><button class="primary">Guardar cabecera</button></div></form>`).join('')+`<button data-act="cabNew">+ Nueva cabecera</button>`}
+  <div class="bar" style="margin:12px 0 0"><button class="primary">Guardar cabecera</button></div></form>`).join('')+`<button data-act="cabNew">+ Nueva cabecera</button>`+cCunos()}
+function cCunos(){const c=D.config;return `<form class="card" data-form="guardarCunos" style="margin-top:16px"><div class="bar"><h3 style="margin:0">Cuños de los informes</h3><span class="grow"></span><span class="mut sm">El predeterminado sale ya elegido en cada informe nuevo</span></div>
+  <div class="cunogrid">${(c.cunos||[]).map(k=>`<div class="cunocol"><label>Nombre<input name="n_${k.id}" value="${esc(k.nombre)}"></label><label>Texto del cuño (una línea por renglón)<textarea name="l_${k.id}" rows="4">${esc(k.lineas)}</textarea></label>
+    <label class="row"><input type="radio" name="cunoDef" value="${k.id}" ${c.cunoDef===k.id?'checked':''}> Predeterminado</label><div class="cabprev cunoprev"><iframe title="Vista previa del cuño"></iframe></div></div>`).join('')}</div>
+  <p class="help">Las líneas que terminan en «:» sin nada detrás no se imprimen (por ejemplo «Nº col.:» hasta que pongas el número).</p>
+  <div class="bar" style="margin:12px 0 0"><button class="primary">Guardar cuños</button></div></form>`}
 function cSeries(){const ej=s=>fmtNum(s,1,new Date().getFullYear());
   return `<div class="card"><p class="mut" style="margin-top:0">Formato del número: <code>{serie}</code> código de la serie, <code>{n}</code> número correlativo, <code>{n4}</code> número con 4 cifras (0001), <code>{año}</code> año (2026), <code>{aa}</code> año con 2 cifras. Si el formato incluye el año, la numeración vuelve a 1 cada año.</p>
   <div class="scroll"><table class="list" id="seriesT"><thead><tr><th>Nombre</th><th>Para</th><th>Código</th><th>Formato</th><th>Ejemplo</th><th>Emitidos</th><th></th></tr></thead><tbody>${D.config.series.map(s=>{const n=listaDe(s.tipo).filter(x=>x.serieId===s.id).length;return `<tr data-id="${s.id}"><td><input data-k="nombre" value="${esc(s.nombre)}"></td><td><select data-k="tipo" ${n?'disabled':''}><option value="factura" ${s.tipo==='factura'?'selected':''}>Facturas</option><option value="recibo" ${s.tipo==='recibo'?'selected':''}>Recibos</option></select></td><td><input data-k="codigo" value="${esc(s.codigo)}" style="width:80px"></td><td><input data-k="formato" value="${esc(s.formato)}" style="width:170px"></td><td class="mut">${esc(ej(s))}</td><td>${n}</td><td>${n?'':`<button class="sm danger" data-act="serieDel" data-id="${s.id}">✕</button>`}</td></tr>`}).join('')}</tbody></table></div>
@@ -1361,6 +1380,7 @@ const FORM={
     await guardar('informes',i);S.editInf=null;render();toast('Informe guardado');if(sub)ACT.printDoc({s:'informes',id:i.id})},
   addTrat:async f=>{const t=f.t.value.trim();if(D.config.tratamientos.includes(t)){toast('Ya existe');return}D.config.tratamientos.push(t);await guardarCfg();render()},
   exportCSV:f=>exportCSV(formObj(f)),
+  guardarCunos:async f=>{const o=formObj(f);for(const k of D.config.cunos){k.nombre=o['n_'+k.id]||k.nombre;k.lineas=o['l_'+k.id]??k.lineas}if(o.cunoDef)D.config.cunoDef=o.cunoDef;await guardarCfg();render();toast('Cuños guardados')},
   guardarCab:async f=>{const h=D.config.cabeceras.find(c=>c.id===f.dataset.id);Object.assign(h,formObj(f));await guardarCfg();render();toast('Cabecera guardada')},
   guardarLista:async f=>{const k=f.dataset.k;D.config[k]=[...new Set(f.v.value.split('\n').map(s=>k==='textosRapidos'?s.replace(/\s+$/,' ').replace(/^\s+/,''):s.trim()).filter(s=>s.trim()))];await guardarCfg();render();toast('Guardado')},
   guardarIA:async f=>{const o=formObj(f);const c=D.config.ia;if(o.key)c.key=o.key;c.modelo=o.modelo;c.gafas=!!o.gafas;c.historial=!!o.historial;c.informes=!!o.informes;await guardarCfg();render();toast('Configuración de IA guardada')},
