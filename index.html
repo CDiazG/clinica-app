@@ -193,6 +193,19 @@ input.flash,select.flash{animation:flash 1.2s ease-out}
 .prevwrap iframe{width:100%;height:78vh;border:0;background:var(--card);box-shadow:0 2px 10px rgba(0,0,0,.12);border-radius:2px}
 .today li{margin:3px 0}
 
+/* 3.4.1 */
+.nav em,.navmas em{display:none;font-style:normal}
+.msub{display:none}
+@media(max-width:760px){
+  .nav{justify-content:space-around}
+  .navmas>summary>svg:first-child{height:17px}.nav>button,.navmas>summary{justify-content:center!important;min-height:52px;flex-direction:column!important;gap:2px!important;padding:6px 8px 5px!important;font-size:12px!important}
+  .nav em,.navmas em{display:block;font-size:12px;line-height:1.2}
+  .navmas>summary>svg:last-child{display:none}
+  table:has(#ptb) th:nth-child(1),table:has(#ptb) td:nth-child(1),table:has(#ptb) th:nth-child(4),table:has(#ptb) td:nth-child(4),table:has(#ptb) th:nth-child(5),table:has(#ptb) td:nth-child(5){display:none}
+  .msub{display:block;font-size:13px;color:var(--mut);margin-top:2px;font-variant-numeric:tabular-nums}
+  .cfgnav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding:2px 16px 6px;scroll-padding-inline:16px}
+  .cfgnav::-webkit-scrollbar{display:none}.cfgnav button{flex:none}
+}
 /* 3.4.0 */
 .navmas{display:flex}
 .navmas>summary{display:inline-flex!important;align-items:center;gap:7px;background:none!important;border:0!important;border-radius:0!important;border-bottom:3px solid transparent!important;color:#b9cbd8;padding:16px 12px!important;font-size:15px!important}
@@ -205,10 +218,10 @@ input.flash,select.flash{animation:flash 1.2s ease-out}
 .gridt th,.gridt td{border:1px solid var(--line2);padding:0}
 .gridt th{background:var(--soft);font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;text-align:left;padding:8px 12px}
 .gridt .c-n{width:52px;text-align:center;color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums;background:var(--soft)}
-.gridt .c-a{width:1%;white-space:nowrap;padding:2px 4px}
+.gridt td{vertical-align:middle}.gridt .c-a{width:1%;white-space:nowrap;padding:2px 4px;line-height:0}
 .gridt input.celda{border:0;border-radius:0;background:transparent;width:100%;padding:9px 12px;font:inherit;white-space:pre}
 .gridt input.celda:focus{outline:2px solid var(--ac);outline-offset:-2px;background:var(--ac2)}
-.ib{border:0!important;background:none!important;padding:7px!important;color:var(--mut);display:inline-flex;border-radius:6px!important}
+.ib{border:0!important;background:none!important;padding:7px!important;color:var(--mut);display:inline-flex;align-items:center;justify-content:center;border-radius:6px!important}
 .ib:disabled{opacity:.3;cursor:default}.ib.danger{color:var(--mut)}
 @media (hover:hover) and (pointer:fine){.ib:not(:disabled):hover{color:var(--ink);background:var(--soft)!important}.ib.danger:not(:disabled):hover{color:#b42318}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -308,7 +321,7 @@ button svg,.tag svg,.alerg svg,.banner svg,.nube svg{flex:none}
 <div class="toast" id="toast" role="status"></div>
 <script>
 "use strict";
-const APP_VERSION='3.4.0';
+const APP_VERSION='3.4.1';
 /* ================= utilidades ================= */
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -640,6 +653,7 @@ async function entrarApp(){try{await autocomprobarCifrado()}catch(e){pantallaAcc
   if(vacio){pantallaAcceso('cargando','Descargando y descifrando los datos de la nube…');
     await sincronizar((col,n)=>{const t=$('#cargaTxt');if(t)t.textContent=`Descargando y descifrando los datos de la nube… (${n} registros)`});await cargarTodo()}
   if(asegurarUsuario())await guardarCfg();
+  {const q=ls.get('cl_pos');if(q&&q.view){if(q.view!=='paciente'||pac(q.pid))Object.assign(S,{view:q.view,pid:q.pid||null,tab:q.tab||'historial',cfg:q.cfg||S.cfg})}}
   SES.last=Date.now();render();sincronizar()}
 
 /* ================= helpers de dominio ================= */
@@ -772,14 +786,17 @@ function render(){
   if(S.view==='paciente'&&S.tab==='historial'){const h=$('#hlist');if(h)h.scrollTop=h.scrollHeight}
   if(S.view==='paciente'&&(S.tab==='facturas'||S.tab==='recibos'))initDocForm();
   refrescarPrevias();
+  ls.set('cl_pos',{view:S.view,pid:S.pid,tab:S.tab,cfg:S.cfg});
+  if(S.view==='paciente'&&S.tab==='historial'&&!S.editHist&&matchMedia('(pointer:fine)').matches){const h=$('#htxt');if(h&&!h.value)h.focus({preventScroll:true})}
+  const ca=$('.cfgnav .active');if(ca&&ca.parentElement.scrollWidth>ca.parentElement.clientWidth)ca.parentElement.scrollLeft=ca.offsetLeft-(ca.parentElement.clientWidth-ca.offsetWidth)/2;
 }
 const MAS=[['gafas','glasses','Gafas recetadas'],...(FEAT.recetas?[['recetas','rx','Recetas']]:[]),['tratamientos','tag','Tratamientos'],['export','down','Exportaciones'],['config','cog','Configuración']];
-const navMas=cur=>`<details class="menu navmas izq${MAS.some(m=>m[0]===cur)?' active':''}"><summary aria-label="Más opciones">${ico('dots',17)}<span>${MAS.find(m=>m[0]===cur)?.[2]||'Más'}</span>${ico('chevD',14)}</summary><div class="pop">${MAS.map(([v,i,l])=>`<button data-act="nav" data-view="${v}" class="${cur===v?'sel':''}">${ico(i,16)} ${l}</button>`).join('')}</div></details>`;
+const navMas=cur=>`<details class="menu navmas izq${MAS.some(m=>m[0]===cur)?' active':''}"><summary aria-label="Más opciones">${ico('dots',17)}<span>${MAS.find(m=>m[0]===cur)?.[2]||'Más'}</span><em>Más</em>${ico('chevD',14)}</summary><div class="pop">${MAS.map(([v,i,l])=>`<button data-act="nav" data-view="${v}" class="${cur===v?'sel':''}">${ico(i,16)} ${l}</button>`).join('')}</div></details>`;
 function renderHeader(){const h=$('#hdr');h.hidden=false;
   const it=[['pacientes','users','Pacientes'],...(FEAT.agenda?[['agenda','cal','Agenda']]:[]),['buscar','notes','Buscar historial']];
   const cur=S.view==='paciente'||S.view==='nuevoPaciente'?'pacientes':S.view;
   h.innerHTML=`<div class="hin"><a class="brand" href="#" data-act="nav" data-view="pacientes" title="Ir a Pacientes">${ico('eye',24)}<span>${esc(D.config.nombreApp)}</span><small class="vapp" title="Versión del programa">v${APP_VERSION}</small></a>
-  <nav class="nav">${it.map(([v,i,l])=>`<button data-act="nav" data-view="${v}" class="${cur===v?'active':''}">${ico(i,17)}<span>${l}</span></button>`).join('')}${navMas(cur)}</nav>
+  <nav class="nav">${it.map(([v,i,l])=>`<button data-act="nav" data-view="${v}" class="${cur===v?'active':''}">${ico(i,17)}<span>${l}</span><em>${l.split(' ').pop().replace(/^./,c=>c.toUpperCase())}</em></button>`).join('')}${navMas(cur)}</nav>
   <div class="tsearch">${ico('search',16)}<input id="tq" type="search" placeholder="Buscar paciente…" autocomplete="off" aria-label="Buscar paciente por nombre, nº, DNI o teléfono"><div id="tres" class="tres" hidden></div></div>
   <span id="nubeEst" class="nube" data-act="nubeSync" role="button" tabindex="0"></span><div class="user"><span class="unom">${esc(yo().nombre)}</span><button class="sm" data-act="bloquear" title="Bloquear la pantalla">Bloquear</button><button class="sm" data-act="salir">Salir</button></div></div>`;pintarNube()}
 function pintarTres(q){const box=$('#tres');if(!box)return;q=q.trim();if(q.length<2){box.hidden=true;return}const L=buscarPacientes(q);box.hidden=false;
@@ -821,7 +838,7 @@ function buscarPacientes(q,f){
       else if(!norm(pv[c.k](p)).includes(norm(v)))return false}}
     return true})}
 function vPacientes(){
-  return avisoCopia()+`<div class="bar"><div class="search">${ico('search',18)}<input id="gq" type="search" placeholder="Buscar en todos los campos: nombre, código, DNI, teléfono, email, dirección, población, compañía…" value="${esc(S.q)}" autocomplete="off"></div><button class="filtrosbtn ${S.verFiltros||PCOLS.some(c=>S.f[c.k])?'on':''}" data-act="filtros">${icoS('filter')} Filtros${PCOLS.filter(c=>S.f[c.k]).length?' ('+PCOLS.filter(c=>S.f[c.k]).length+')':''}</button><button class="primary" data-act="nav" data-view="nuevoPaciente">+ Nuevo paciente</button></div>
+  return avisoCopia()+`<div class="bar"><div class="search">${ico('search',18)}<input id="gq" type="search" placeholder="Filtrar el listado: nombre, código, DNI, teléfono, email, dirección, compañía…" value="${esc(S.q)}" autocomplete="off"></div><button class="filtrosbtn ${S.verFiltros||PCOLS.some(c=>S.f[c.k])?'on':''}" data-act="filtros">${icoS('filter')} Filtros${PCOLS.filter(c=>S.f[c.k]).length?' ('+PCOLS.filter(c=>S.f[c.k]).length+')':''}</button><button class="primary" data-act="nav" data-view="nuevoPaciente">+ Nuevo paciente</button></div>
   <div class="card p0"><table class="list"><thead><tr>${PCOLS.map(c=>`<th class="sortable" data-act="sort" data-k="${c.k}">${c.l}${S.sort.k===c.k?(S.sort.dir>0?' ▲':' ▼'):''}</th>`).join('')}</tr>
   <tr class="filters" ${S.verFiltros||PCOLS.some(c=>S.f[c.k])?'':'hidden'}>${PCOLS.map(c=>`<th><input data-f="${c.k}" value="${esc(S.f[c.k])}" placeholder="Filtrar" aria-label="Filtrar ${c.l}"></th>`).join('')}</tr></thead><tbody id="ptb"></tbody></table></div>
   <div class="bar" id="ppag"></div>`}
@@ -830,7 +847,7 @@ function pintarPacientes(){const tb=$('#ptb');if(!tb)return;
   const L=buscarPacientes(S.q,S.f).sort((a,b)=>k==='codigo'?(a.codigo-b.codigo)*dir:(norm(pv[k](a)).localeCompare(norm(pv[k](b)))||norm(a.nombre).localeCompare(norm(b.nombre)))*dir);
   S.lastList=L.map(p=>p.id);
   const PS=100,pages=Math.max(1,Math.ceil(L.length/PS));if(S.page>=pages)S.page=pages-1;const vis=L.slice(S.page*PS,S.page*PS+PS);
-  tb.innerHTML=vis.length?vis.map(p=>`<tr class="click" data-act="abrirPaciente" data-id="${p.id}"><td>${p.codigo}</td><td><b>${esc(UP(p.nombre))}</b>${p.alergias?` <span class="tag bad" title="Alergias: ${esc(p.alergias)}">${icoS('alert',12)} ${esc(p.alergias)}</span>`:''}</td><td>${esc(p.compania||'')}</td><td class="nowrap">${esc(pv.tel(p))}</td><td class="nowrap">${esc(pv.tel2(p))}</td></tr>`).join('')
+  tb.innerHTML=vis.length?vis.map(p=>`<tr class="click" data-act="abrirPaciente" data-id="${p.id}"><td>${p.codigo}</td><td><b>${esc(UP(p.nombre))}</b>${p.alergias?` <span class="tag bad" title="Alergias: ${esc(p.alergias)}">${icoS('alert',12)} ${esc(p.alergias)}</span>`:''}${pv.tel(p)?`<div class="msub">${esc(pv.tel(p))}</div>`:''}</td><td>${esc(p.compania||'')}</td><td class="nowrap">${esc(pv.tel(p))}</td><td class="nowrap">${esc(pv.tel2(p))}</td></tr>`).join('')
     :`<tr><td colspan="5"><div class="empty">${D.pacientes.length?'No hay pacientes que coincidan.':'Aún no hay pacientes. Pulsa “+ Nuevo paciente”.'}</div></td></tr>`;
   $('#ppag').innerHTML=`<span class="mut sm">${L.length} de ${D.pacientes.length} pacientes</span><span class="grow"></span>${pages>1?`<button class="sm" data-act="pag" data-d="-1" ${S.page?'':'disabled'}>‹ Anterior</button><span class="sm">Página ${S.page+1} de ${pages}</span><button class="sm" data-act="pag" data-d="1" ${S.page<pages-1?'':'disabled'}>Siguiente ›</button>`:''}`}
 const optList=(arr,sel,vacio)=>(vacio!=null?`<option value="">${vacio}</option>`:'')+arr.map(x=>`<option ${x===sel?'selected':''}>${esc(x)}</option>`).join('')+(sel&&!arr.includes(sel)?`<option selected>${esc(sel)}</option>`:'');
@@ -1041,9 +1058,13 @@ function cSeries(){const ej=s=>fmtNum(s,1,new Date().getFullYear());
   <div class="scroll"><table class="list" id="seriesT"><thead><tr><th>Nombre</th><th>Para</th><th>Código</th><th>Formato</th><th>Ejemplo</th><th>Emitidos</th><th></th></tr></thead><tbody>${D.config.series.map(s=>{const n=listaDe(s.tipo).filter(x=>x.serieId===s.id).length;return `<tr data-id="${s.id}"><td><input data-k="nombre" value="${esc(s.nombre)}"></td><td><select data-k="tipo" ${n?'disabled':''}><option value="factura" ${s.tipo==='factura'?'selected':''}>Facturas</option><option value="recibo" ${s.tipo==='recibo'?'selected':''}>Recibos</option></select></td><td><input data-k="codigo" value="${esc(s.codigo)}" style="width:80px"></td><td><input data-k="formato" value="${esc(s.formato)}" style="width:170px"></td><td class="mut">${esc(ej(s))}</td><td>${n}</td><td>${n?'':`<button class="sm danger" data-act="serieDel" data-id="${s.id}">✕</button>`}</td></tr>`}).join('')}</tbody></table></div>
   <div class="bar" style="margin:12px 0 0"><button data-act="serieAdd">+ Añadir serie</button><span class="grow"></span><button class="primary" data-act="seriesSave">Guardar series</button></div></div>`}
 const filaLT=(v,col)=>`<tr><td class="c-n"></td><td><input class="celda" value="${esc(v)}" aria-label="${col}"></td><td class="c-a"><button type="button" class="ib" data-act="ltMove" data-d="-1" title="Subir" aria-label="Subir">${ico('chevU',15)}</button><button type="button" class="ib" data-act="ltMove" data-d="1" title="Bajar" aria-label="Bajar">${ico('chevD',15)}</button><button type="button" class="ib danger" data-act="ltDel" title="Quitar" aria-label="Quitar">${ico('trash',15)}</button></td></tr>`;
-function cTabla(k,titulo,ayuda,col){return `<div class="card" style="max-width:720px"><h3>${titulo}</h3><p class="mut sm" style="margin-top:0">${ayuda} Intro pasa a la fila siguiente.</p>
+function cTabla(k,titulo,ayuda,col){return `<div class="card" style="max-width:720px"><h3>${titulo}</h3><p class="mut sm" style="margin-top:0">${ayuda} Los cambios se guardan solos. Intro pasa a la fila siguiente.</p>
   <div class="gridtw"><table class="gridt" id="lt" data-k="${k}" data-col="${col}"><thead><tr><th class="c-n">Nº</th><th>${col}</th><th class="c-a"><span class="sr">Acciones</span></th></tr></thead><tbody>${D.config[k].map(v=>filaLT(v,col)).join('')}</tbody></table></div>
-  <div class="bar" style="margin:12px 0 0"><button data-act="ltAdd">Añadir fila</button><span class="grow"></span><button class="primary" data-act="ltSave">Guardar</button></div></div>`}
+  <div class="bar" style="margin:12px 0 0"><button data-act="ltAdd">Añadir fila</button><span class="grow"></span><span id="ltEst" class="mut sm" aria-live="polite"></span></div></div>`}
+let _ltT;function ltAuto(){clearTimeout(_ltT);_ltT=setTimeout(async()=>{const t=$('#lt');if(!t)return;const k=t.dataset.k;
+  const v=[...new Set($$('#lt .celda').map(i=>k==='textosRapidos'?i.value.replace(/^\s+/,'').replace(/\s+$/,' '):i.value.trim()).filter(v=>v.trim()))];
+  if(JSON.stringify(v)===JSON.stringify(D.config[k]))return;D.config[k]=v;await guardarCfg();const e=$('#ltEst');if(e){e.innerHTML=icoS('check',14)+' Guardado';clearTimeout(e._t);e._t=setTimeout(()=>e.textContent='',2500)}},300)}
+document.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('celda'))ltAuto()});
 function ltNum(){$$('#lt tbody tr').forEach((tr,i,a)=>{tr.cells[0].textContent=i+1;const b=tr.querySelectorAll('[data-act=ltMove]');b[0].disabled=i===0;b[1].disabled=i===a.length-1})}
 function cLista(k,titulo,ayuda){return `<form class="card" data-form="guardarLista" data-k="${k}" style="max-width:700px"><h3>${titulo}</h3><p class="mut sm" style="margin-top:0">${ayuda}</p><textarea name="v" rows="12">${esc(D.config[k].join('\n'))}</textarea><div class="bar" style="margin:12px 0 0"><button class="primary">Guardar</button></div></form>`}
 function cServicios(){return `<div class="card"><p class="mut" style="margin-top:0">El precio es el <b>precio final con IVA incluido</b> (lo que paga el paciente). Déjalo en 0 si varía cada vez (p. ej. gafas); en la factura lo escribes a mano.</p>
@@ -1343,9 +1364,8 @@ const ACT={
     if(D.config.series.some(s=>!/\{n4?\}/.test(s.formato))){toast('El formato debe incluir {n} o {n4}');return}
     await guardarCfg();render();toast('Series guardadas')},
   ltAdd:()=>{const tb=$('#lt tbody');tb.insertAdjacentHTML('beforeend',filaLT('',$('#lt').dataset.col));ltNum();tb.lastElementChild.querySelector('.celda').focus()},
-  ltDel:(d,el)=>{const tr=el.closest('tr'),sig=tr.nextElementSibling||tr.previousElementSibling;tr.remove();ltNum();if(sig)sig.querySelector('.celda').focus()},
-  ltMove:(d,el)=>{const tr=el.closest('tr');if(+d.d<0&&tr.previousElementSibling)tr.after(tr.previousElementSibling);else if(+d.d>0&&tr.nextElementSibling)tr.before(tr.nextElementSibling);ltNum();if(!el.disabled)el.focus()},
-  ltSave:async()=>{const k=$('#lt').dataset.k;D.config[k]=[...new Set($$('#lt .celda').map(i=>k==='textosRapidos'?i.value.replace(/^\s+/,'').replace(/\s+$/,' '):i.value.trim()).filter(v=>v.trim()))];await guardarCfg();render();toast('Guardado')},
+  ltDel:(d,el)=>{const tr=el.closest('tr'),sig=tr.nextElementSibling||tr.previousElementSibling;tr.remove();ltNum();ltAuto();if(sig)sig.querySelector('.celda').focus()},
+  ltMove:(d,el)=>{const tr=el.closest('tr');if(+d.d<0&&tr.previousElementSibling)tr.after(tr.previousElementSibling);else if(+d.d>0&&tr.nextElementSibling)tr.before(tr.nextElementSibling);ltNum();ltAuto();if(!el.disabled)el.focus()},
   servAdd:()=>{const t=leerTabla('servT');D.config.servicios=t.map(r=>({id:r.id,nombre:r.nombre,precio:pnum(r.precio),iva:+r.iva}));D.config.servicios.push({id:uid(),nombre:'',precio:0,iva:0});render();const ins=$$('#servT [data-k=nombre]');ins[ins.length-1].focus()},
   servDel:d=>{const t=leerTabla('servT');D.config.servicios=t.filter(r=>r.id!==d.id).map(r=>({id:r.id,nombre:r.nombre,precio:pnum(r.precio),iva:+r.iva}));render();toast('Pulsa “Guardar servicios” para confirmar')},
   servSave:async()=>{D.config.servicios=leerTabla('servT').filter(r=>r.nombre).map(r=>({id:r.id,nombre:r.nombre,precio:r2(pnum(r.precio)),iva:+r.iva}));await guardarCfg();render();toast('Servicios guardados')},
@@ -1475,7 +1495,7 @@ document.addEventListener('change',e=>{const t=e.target;
     if(t.name==='serieId'||t.name==='fecha')actualizarNumero(f);
     if(t.name==='facturaId'){const fa=D.facturas.find(x=>x.id===t.value);if(fa){f.total.value=n2(fa.total);f.iva.value=fa.iva;calcDoc(f,'total');if(!f.descripcion.value)f.descripcion.value=fa.descripcion||''}}}
 });
-document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t.classList&&t.classList.contains('celda')){e.preventDefault();const n=t.closest('tr').nextElementSibling;if(n)n.querySelector('.celda').focus();else ACT.ltAdd();return}
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Escape'){const m=$$('details.menu[open]');if(m.length){m.forEach(x=>{x.open=false;x.querySelector('summary').focus()});e.preventDefault();return}}if(e.key==='Enter'&&t.classList&&t.classList.contains('celda')){e.preventDefault();const n=t.closest('tr').nextElementSibling;if(n)n.querySelector('.celda').focus();else ACT.ltAdd();return}
   if(t.id==='tq'&&e.key==='Escape'){t.value='';pintarTres('');t.blur();return}
   if(t.id==='tq'&&e.key==='ArrowDown'){const b=$('#tres .tr-item');if(b){e.preventDefault();b.focus()}return}
   if(t.classList&&t.classList.contains('tr-item')&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();const n=e.key==='ArrowDown'?t.nextElementSibling:t.previousElementSibling;if(n&&n.classList.contains('tr-item'))n.focus();else if(e.key==='ArrowUp')$('#tq').focus();return}
